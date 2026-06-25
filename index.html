@@ -1,0 +1,1299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Building Ungazi — A Ball Haus Club</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=Lora:ital,wght@0,400;0,500;1,400;1,500&family=DM+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --paper:       #F7F4EE;
+      --cream:       #EDE8DC;
+      --leaf:        #E4DDD0;
+      --rule-line:   #D1C9B8;
+      --leather:     #5C3D1E;
+      --leather-mid: #8B5E3C;
+      --leather-lt:  #A87748;
+      --ink:         #1A1208;
+      --ink-soft:    #4A3728;
+      --ink-ghost:   #8A7A6A;
+      --cardinal:    #B31217;
+      --gold:        #B8952A;
+      --shadow:      rgba(90,60,20,0.10);
+      --shadow-md:   rgba(90,60,20,0.18);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--paper);
+      color: var(--ink);
+      font-family: 'Lora', serif;
+      font-size: 16px;
+      line-height: 1.65;
+      overflow-x: hidden;
+    }
+
+    /* ─── RULED PAPER BACKGROUND UTILITY ─── */
+    .ruled {
+      background-image:
+        linear-gradient(var(--rule-line) 1px, transparent 1px);
+      background-size: 100% 2.4rem;
+      background-position: 0 2.1rem;
+    }
+
+    /* ─── NAV ─── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0.9rem 2.5rem;
+      background: var(--leather);
+      box-shadow: 0 2px 12px rgba(30,10,0,0.25);
+      /* Leather texture: subtle grain via repeating-linear-gradient */
+      background-image:
+        repeating-linear-gradient(
+          92deg,
+          transparent,
+          transparent 3px,
+          rgba(255,255,255,0.015) 3px,
+          rgba(255,255,255,0.015) 4px
+        ),
+        linear-gradient(180deg, #6b4824 0%, #5C3D1E 60%, #4e3318 100%);
+    }
+    .nav-brand { display: flex; flex-direction: column; }
+    .nav-brand .eyebrow {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.58rem; letter-spacing: 0.2em;
+      color: var(--gold); text-transform: uppercase;
+    }
+    .nav-brand .wordmark {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.2rem; font-weight: 700;
+      color: #F7F0E6; letter-spacing: 0.01em;
+    }
+    .nav-links { display: flex; gap: 2rem; list-style: none; }
+    .nav-links a {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase;
+      color: rgba(247,240,230,0.65); text-decoration: none;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: #F7F0E6; }
+    .nav-cta {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase;
+      background: var(--gold); color: var(--leather);
+      border: none; cursor: pointer; padding: 0.5rem 1.3rem;
+      text-decoration: none; font-weight: 600;
+      transition: background 0.2s;
+    }
+    .nav-cta:hover { background: #cfa832; }
+
+    /* ─── HERO ─── */
+    .hero {
+      min-height: 100vh;
+      padding-top: 68px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: stretch;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Left: leather journal cover feel */
+    .hero-left {
+      background-image:
+        repeating-linear-gradient(
+          91deg, transparent, transparent 4px,
+          rgba(255,255,255,0.018) 4px, rgba(255,255,255,0.018) 5px
+        ),
+        linear-gradient(160deg, #6b4824 0%, #5C3D1E 55%, #3e2810 100%);
+      display: flex; flex-direction: column; justify-content: center;
+      padding: 5rem 4rem 5rem 5vw;
+      position: relative;
+    }
+    /* Journal spine line */
+    .hero-left::after {
+      content: '';
+      position: absolute; top: 0; right: 0;
+      width: 8px; height: 100%;
+      background: linear-gradient(to right, #3a2210, #2e1b0a);
+      box-shadow: -4px 0 12px rgba(0,0,0,0.3);
+    }
+    /* Embossed clasp decoration */
+    .hero-clasp {
+      position: absolute; top: 2.5rem; right: 2rem;
+      width: 24px; height: 60px;
+      background: linear-gradient(180deg, #d4a82a, #b8952a, #8a6e1e);
+      border-radius: 4px;
+      box-shadow: 1px 1px 4px rgba(0,0,0,0.4);
+    }
+    .hero-clasp::before {
+      content: '';
+      position: absolute; top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      width: 10px; height: 10px;
+      border: 2px solid rgba(0,0,0,0.3);
+      border-radius: 50%;
+    }
+
+    .hero-eyebrow {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.65rem; letter-spacing: 0.22em; text-transform: uppercase;
+      color: var(--gold); margin-bottom: 1.5rem;
+      display: flex; align-items: center; gap: 0.75rem;
+    }
+    .hero-eyebrow::before {
+      content: ''; display: inline-block;
+      width: 1.5rem; height: 1px; background: var(--gold);
+    }
+    .hero h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2.8rem, 5.5vw, 5rem);
+      font-weight: 900; line-height: 1.0; letter-spacing: -0.01em;
+      color: #F7F0E6; margin-bottom: 1.5rem;
+    }
+    .hero h1 em { font-style: italic; color: var(--gold); }
+    .hero-sub {
+      font-family: 'Lora', serif;
+      font-size: 0.97rem; color: rgba(247,240,230,0.72);
+      max-width: 40ch; margin-bottom: 2.5rem; line-height: 1.8;
+    }
+    .hero-actions { display: flex; gap: 1rem; flex-wrap: wrap; }
+    .btn-primary {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase;
+      background: var(--gold); color: var(--leather);
+      border: none; cursor: pointer; padding: 0.8rem 1.8rem;
+      text-decoration: none; font-weight: 700;
+      transition: background 0.2s, transform 0.15s; display: inline-block;
+    }
+    .btn-primary:hover { background: #cfa832; transform: translateY(-1px); }
+    .btn-ghost {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase;
+      background: transparent; color: rgba(247,240,230,0.8);
+      border: 1px solid rgba(247,240,230,0.35); cursor: pointer;
+      padding: 0.8rem 1.8rem; text-decoration: none; display: inline-block;
+      transition: border-color 0.2s, color 0.2s;
+    }
+    .btn-ghost:hover { border-color: rgba(247,240,230,0.75); color: #F7F0E6; }
+
+    /* Right: loose-leaf paper panel */
+    .hero-right {
+      background: var(--cream);
+      background-image: linear-gradient(var(--rule-line) 1px, transparent 1px);
+      background-size: 100% 2.4rem;
+      background-position: 0 1.5rem;
+      display: flex; flex-direction: column; justify-content: center;
+      padding: 5rem 5vw 5rem 4rem;
+      position: relative;
+    }
+    /* Red margin line */
+    .hero-right::before {
+      content: '';
+      position: absolute; top: 0; left: 56px; bottom: 0;
+      width: 1.5px; background: rgba(179,18,23,0.25);
+      pointer-events: none;
+    }
+    /* Hole punches */
+    .hole { position: absolute; left: 16px; width: 20px; height: 20px; background: var(--paper); border-radius: 50%; border: 1.5px solid var(--rule-line); }
+    .hole-1 { top: 18%; }
+    .hole-2 { top: 50%; transform: translateY(-50%); }
+    .hole-3 { top: 82%; }
+
+    .hero-paper-label {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.6rem; letter-spacing: 0.2em; text-transform: uppercase;
+      color: var(--ink-ghost); margin-bottom: 0.75rem;
+      padding-left: 2.5rem;
+    }
+    .hero-paper-headline {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.1rem, 2vw, 1.5rem);
+      font-weight: 700; font-style: italic;
+      color: var(--ink); margin-bottom: 1.75rem;
+      padding-left: 2.5rem;
+    }
+
+    /* Pen SVG decoration */
+    .pen-svg { margin-bottom: 1.5rem; padding-left: 2.5rem; }
+
+    /* Hero written quote — handwritten-style block */
+    .hero-written {
+      padding: 1.25rem 1.5rem 1.25rem 3.5rem;
+      border-left: 3px solid var(--cardinal);
+      margin-bottom: 2rem;
+      position: relative;
+    }
+    .hero-written p {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: 1.05rem;
+      color: var(--ink-soft);
+      line-height: 1.8;
+    }
+    .hero-written cite {
+      display: block; margin-top: 0.5rem;
+      font-family: 'DM Mono', monospace;
+      font-size: 0.6rem; letter-spacing: 0.12em;
+      text-transform: uppercase; color: var(--ink-ghost);
+      font-style: normal;
+    }
+
+    /* ─── SECTION BASE ─── */
+    .section-wrap { padding: 5.5rem 5vw; }
+    .section-eyebrow {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.62rem; letter-spacing: 0.2em; text-transform: uppercase;
+      color: var(--leather-lt); margin-bottom: 1rem;
+      display: flex; align-items: center; gap: 0.6rem;
+    }
+    .section-eyebrow::before {
+      content: ''; width: 1.25rem; height: 1px; background: var(--leather-lt); display: inline-block;
+    }
+    .section-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.9rem, 3.2vw, 2.8rem);
+      font-weight: 700; line-height: 1.15; margin-bottom: 0.5rem;
+    }
+    .section-title em { font-style: italic; color: var(--cardinal); }
+    .section-title.gold em { color: var(--gold); }
+
+    /* ─── RANKINGS (moved below hero) ─── */
+    .rankings-section {
+      background: var(--leather);
+      background-image:
+        repeating-linear-gradient(91deg, transparent, transparent 4px,
+          rgba(255,255,255,0.015) 4px, rgba(255,255,255,0.015) 5px),
+        linear-gradient(180deg, #6b4824 0%, #5C3D1E 70%, #4a3115 100%);
+      padding: 4rem 5vw;
+    }
+    .rankings-inner { max-width: 1100px; margin: 0 auto; }
+    .rankings-top {
+      display: flex; justify-content: space-between; align-items: flex-end;
+      margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;
+    }
+    .rankings-top .section-eyebrow { color: var(--gold); }
+    .rankings-top .section-eyebrow::before { background: var(--gold); }
+    .rankings-top .section-title { color: #F7F0E6; }
+    .rankings-top .section-title em { color: var(--gold); font-style: italic; }
+
+    /* Paper-sheet rankings card */
+    .rankings-sheet {
+      background: var(--cream);
+      background-image: linear-gradient(var(--rule-line) 1px, transparent 1px);
+      background-size: 100% 2.4rem; background-position: 0 1rem;
+      box-shadow: 4px 6px 24px rgba(0,0,0,0.3), 0 1px 3px rgba(0,0,0,0.2);
+      position: relative; overflow: hidden;
+    }
+    .rankings-sheet::before {
+      content: ''; position: absolute; top: 0; left: 52px; bottom: 0;
+      width: 1.5px; background: rgba(179,18,23,0.2); pointer-events: none;
+    }
+    /* Punch holes on rankings sheet */
+    .rs-hole { position: absolute; left: 14px; width: 18px; height: 18px;
+      background: var(--leather); border-radius: 50%; border: 1.5px solid rgba(255,255,255,0.1); }
+    .rs-hole-1 { top: 12%; } .rs-hole-2 { top: 50%; transform:translateY(-50%); } .rs-hole-3 { top: 88%; }
+
+    .board-header-row {
+      display: grid;
+      grid-template-columns: 3.5rem 1fr 8rem 6rem;
+      gap: 1rem; align-items: center;
+      padding: 1rem 1.5rem 0.75rem 4rem;
+      border-bottom: 2px solid var(--rule-line);
+    }
+    .board-col-label {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.58rem; letter-spacing: 0.16em; text-transform: uppercase;
+      color: var(--ink-ghost);
+    }
+    .board-col-label.right { text-align: right; }
+
+    .ranking-list { list-style: none; }
+    .ranking-item {
+      display: grid;
+      grid-template-columns: 3.5rem 1fr 8rem 6rem;
+      gap: 1rem; align-items: center;
+      padding: 0.9rem 1.5rem 0.9rem 4rem;
+      border-bottom: 1px solid var(--rule-line);
+      transition: background 0.15s;
+    }
+    .ranking-item:last-child { border-bottom: none; }
+    .ranking-item:hover { background: rgba(184,149,42,0.05); }
+
+    .rank-num {
+      font-family: 'DM Mono', monospace; font-size: 0.8rem; color: var(--ink-ghost); font-weight: 500;
+    }
+    .rank-num.top { color: var(--gold); font-weight: 500; }
+    .rank-name {
+      font-family: 'Playfair Display', serif; font-size: 1rem; font-weight: 700; color: var(--ink);
+    }
+    .rank-genre {
+      font-family: 'DM Mono', monospace; font-size: 0.6rem; letter-spacing: 0.06em;
+      color: var(--ink-ghost); text-transform: uppercase; margin-top: 0.15rem;
+    }
+    .rank-points {
+      font-family: 'DM Mono', monospace; font-size: 0.78rem; color: var(--ink-soft); text-align: right;
+    }
+    .rank-delta-wrap { text-align: right; }
+    .rank-delta {
+      font-family: 'DM Mono', monospace; font-size: 0.65rem; font-weight: 500; display: inline-block;
+    }
+    .rank-delta.up { color: #3a7d44; }
+    .rank-delta.down { color: var(--cardinal); }
+    .rank-delta.same { color: var(--ink-ghost); }
+
+    .board-footer-row {
+      padding: 0.85rem 1.5rem 0.85rem 4rem;
+      border-top: 2px solid var(--rule-line);
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .board-live {
+      font-family: 'DM Mono', monospace; font-size: 0.6rem;
+      letter-spacing: 0.1em; color: var(--cardinal);
+      display: flex; align-items: center; gap: 0.4rem;
+    }
+    .live-dot { width: 6px; height: 6px; background: var(--cardinal); border-radius: 50%; animation: pulse 1.6s infinite; }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.25} }
+    .board-footer-row a {
+      font-family: 'DM Mono', monospace; font-size: 0.62rem; letter-spacing: 0.1em;
+      text-transform: uppercase; color: var(--ink-ghost); text-decoration: none;
+      transition: color 0.2s;
+    }
+    .board-footer-row a:hover { color: var(--ink); }
+
+    /* ─── MANIFESTO ─── */
+    .manifesto-section { background: var(--paper); }
+    .manifesto-inner {
+      max-width: 1100px; margin: 0 auto;
+      display: grid; grid-template-columns: 1fr 2fr; gap: 5rem; align-items: start;
+    }
+    .manifesto-left { position: sticky; top: 5rem; }
+    .manifesto-left h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.8rem, 3vw, 2.6rem); font-weight: 700; line-height: 1.15;
+    }
+    .manifesto-left h2 em { font-style: italic; color: var(--gold); }
+    .manifesto-right p {
+      font-size: 1rem; color: var(--ink-soft); line-height: 1.9; margin-bottom: 1.25rem;
+    }
+    .manifesto-right p strong { color: var(--ink); font-weight: 600; }
+    .manifesto-right p:last-child { margin-bottom: 0; }
+
+    /* ─── PILLARS ─── */
+    .pillars-section { background: var(--cream); }
+    .pillars-inner { max-width: 1100px; margin: 0 auto; }
+    .pillars-grid {
+      display: grid; grid-template-columns: repeat(3,1fr); gap: 1.5rem; margin-top: 3rem;
+    }
+    /* Paper card style */
+    .paper-card {
+      background: var(--paper);
+      box-shadow: 2px 4px 16px var(--shadow), 0 1px 3px var(--shadow);
+      padding: 2.25rem 1.75rem;
+      position: relative;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .paper-card:hover { transform: translateY(-3px); box-shadow: 4px 8px 24px var(--shadow-md), 0 2px 4px var(--shadow); }
+    /* Top-fold corner */
+    .paper-card::before {
+      content: '';
+      position: absolute; top: 0; right: 0;
+      border-style: solid;
+      border-width: 0 28px 28px 0;
+      border-color: transparent var(--cream) transparent transparent;
+      filter: drop-shadow(-2px 1px 2px var(--shadow));
+    }
+    .pillar-tag {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.58rem; letter-spacing: 0.18em; text-transform: uppercase;
+      color: var(--leather-lt); margin-bottom: 1rem; display: block;
+    }
+    .paper-card h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.3rem; font-weight: 700; margin-bottom: 0.75rem;
+    }
+    .paper-card p { font-size: 0.88rem; color: var(--ink-soft); line-height: 1.75; }
+
+    /* ─── CHALLENGES ─── */
+    .challenges-section { background: var(--paper); }
+    .challenges-inner { max-width: 1100px; margin: 0 auto; }
+    .challenges-header {
+      display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 2.5rem; flex-wrap: wrap; gap: 1rem;
+    }
+    .challenges-grid {
+      display: grid; grid-template-columns: repeat(2,1fr); gap: 1.5rem;
+    }
+    .challenge-card {
+      background: var(--cream);
+      background-image: linear-gradient(var(--rule-line) 1px, transparent 1px);
+      background-size: 100% 2.4rem; background-position: 0 0.8rem;
+      box-shadow: 2px 4px 14px var(--shadow);
+      padding: 1.75rem 1.75rem 1.75rem 3rem;
+      position: relative; cursor: pointer;
+      transition: transform 0.18s, box-shadow 0.18s;
+    }
+    .challenge-card:hover { transform: translateY(-2px); box-shadow: 4px 8px 20px var(--shadow-md); }
+    /* Margin line */
+    .challenge-card::before {
+      content: ''; position: absolute; top: 0; left: 44px; bottom: 0;
+      width: 1px; background: rgba(179,18,23,0.2);
+    }
+    /* Punch hole */
+    .challenge-card::after {
+      content: ''; position: absolute; top: 50%; left: 12px;
+      transform: translateY(-50%);
+      width: 16px; height: 16px; background: var(--paper);
+      border-radius: 50%; border: 1.5px solid var(--rule-line);
+    }
+    .challenge-status {
+      font-family: 'DM Mono', monospace; font-size: 0.58rem; letter-spacing: 0.14em;
+      text-transform: uppercase; padding: 0.18rem 0.55rem; display: inline-block; margin-bottom: 0.85rem;
+    }
+    .status-open { background: rgba(58,125,68,0.12); color: #3a7d44; }
+    .status-judging { background: rgba(179,18,23,0.1); color: var(--cardinal); }
+    .status-upcoming { background: rgba(184,149,42,0.12); color: #8a6f1e; }
+    .challenge-card h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.15rem; font-weight: 700; margin-bottom: 0.5rem; line-height: 1.3;
+    }
+    .challenge-card p { font-size: 0.85rem; color: var(--ink-soft); margin-bottom: 1.25rem; line-height: 1.7; }
+    .challenge-meta { display: flex; gap: 1.75rem; }
+    .meta-label { font-family: 'DM Mono', monospace; font-size: 0.55rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-ghost); display: block; }
+    .meta-value { font-family: 'DM Mono', monospace; font-size: 0.75rem; color: var(--ink-soft); display: block; margin-top: 0.15rem; }
+
+    /* ─── BALL HAUS PASS ─── */
+    .pass-section { background: var(--leather);
+      background-image:
+        repeating-linear-gradient(91deg, transparent, transparent 4px, rgba(255,255,255,0.015) 4px, rgba(255,255,255,0.015) 5px),
+        linear-gradient(160deg, #7a5028 0%, #5C3D1E 60%, #3e2810 100%);
+    }
+    .pass-inner { max-width: 1100px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 5rem; align-items: center; }
+    .pass-left .section-eyebrow { color: var(--gold); }
+    .pass-left .section-eyebrow::before { background: var(--gold); }
+    .pass-left .section-title { color: #F7F0E6; }
+    .pass-left .section-title em { color: var(--gold); font-style: italic; }
+    .pass-left > p { font-family: 'Lora', serif; color: rgba(247,240,230,0.72); font-size: 0.95rem; line-height: 1.8; margin-bottom: 2rem; }
+    .pass-perks { list-style: none; margin-bottom: 2.5rem; }
+    .pass-perks li {
+      display: flex; gap: 1rem; align-items: flex-start;
+      padding: 0.75rem 0; border-bottom: 1px solid rgba(255,255,255,0.1);
+      font-family: 'Lora', serif; font-size: 0.88rem; color: rgba(247,240,230,0.65);
+    }
+    .pass-perks li:last-child { border-bottom: none; }
+    .perk-mark { color: var(--gold); flex-shrink: 0; margin-top: 0.1rem; font-size: 0.75rem; }
+    .perk-text strong { color: #F7F0E6; display: block; font-weight: 600; margin-bottom: 0.1rem; }
+    .btn-gold {
+      font-family: 'DM Mono', monospace; font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase;
+      background: var(--gold); color: var(--leather); border: none; cursor: pointer;
+      padding: 0.85rem 2rem; text-decoration: none; font-weight: 700; display: inline-block;
+      transition: background 0.2s, transform 0.15s;
+    }
+    .btn-gold:hover { background: #cfa832; transform: translateY(-1px); }
+
+    /* Membership card — looks like an actual card in a leather wallet */
+    .card-sleeve {
+      background: linear-gradient(145deg, #4a3010 0%, #3a2508 100%);
+      padding: 2rem;
+      box-shadow: 8px 12px 40px rgba(0,0,0,0.45);
+      position: relative;
+    }
+    .pass-card {
+      background: linear-gradient(135deg, #FAF7F0 0%, #F0EBE1 50%, #E8E0D0 100%);
+      border: 1px solid rgba(184,149,42,0.4);
+      padding: 1.75rem 1.75rem 1.5rem;
+      position: relative; overflow: hidden;
+      aspect-ratio: 1.586; /* standard card ratio */
+      display: flex; flex-direction: column; justify-content: space-between;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.8), 0 2px 8px rgba(0,0,0,0.2);
+    }
+    /* Subtle paper grain */
+    .pass-card::before {
+      content: '';
+      position: absolute; inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+    }
+    /* Gold foil edge line */
+    .pass-card::after {
+      content: '';
+      position: absolute; top: 8px; left: 8px; right: 8px; bottom: 8px;
+      border: 1px solid rgba(184,149,42,0.3);
+      pointer-events: none;
+    }
+    .pass-card-top { display: flex; justify-content: space-between; align-items: flex-start; position: relative; z-index:1; }
+    .pass-card-logo { font-family: 'Playfair Display', serif; font-size: 1rem; font-weight: 700; color: var(--leather); }
+    .pass-card-logo span { display: block; font-family: 'DM Mono', monospace; font-size: 0.52rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--leather-lt); margin-top: 0.1rem; }
+    .pass-card-seal {
+      width: 36px; height: 36px;
+      background: linear-gradient(135deg, var(--gold), #cfa832);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+    }
+    .pass-card-seal span { font-family: 'Playfair Display', serif; font-size: 0.65rem; color: var(--leather); font-weight: 900; }
+    .pass-card-mid { position: relative; z-index: 1; }
+    .pass-card-club { font-family: 'Playfair Display', serif; font-style: italic; font-size: 0.8rem; color: var(--ink-soft); }
+    .pass-card-bottom { display: flex; justify-content: space-between; align-items: flex-end; position: relative; z-index:1; }
+    .pass-card-name { font-family: 'Playfair Display', serif; font-size: 1.05rem; font-weight: 700; color: var(--ink); }
+    .pass-card-name span { display: block; font-family: 'DM Mono', monospace; font-size: 0.5rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-ghost); margin-bottom: 0.15rem; }
+    .pass-card-number { font-family: 'DM Mono', monospace; font-size: 0.6rem; color: var(--ink-ghost); text-align: right; letter-spacing: 0.06em; }
+
+    /* ─── PALILIA LAB ─── */
+    .palilia-section { background: var(--cream); }
+    .palilia-inner { max-width: 1100px; margin: 0 auto; }
+    .palilia-header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 2.5rem; flex-wrap: wrap; gap: 1rem; }
+    .palilia-header p { font-size: 0.88rem; color: var(--ink-ghost); max-width: 38ch; text-align: right; line-height: 1.65; }
+    .publications-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 1.5rem; }
+    .pub-card {
+      background: var(--paper); box-shadow: 2px 4px 14px var(--shadow);
+      overflow: hidden; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .pub-card:hover { transform: translateY(-3px); box-shadow: 4px 8px 22px var(--shadow-md); }
+    .pub-cover {
+      height: 160px; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; padding: 1rem;
+      position: relative;
+    }
+    /* Leather journal cover style for pub cards */
+    .pub-cover-1 {
+      background-image: repeating-linear-gradient(90deg, transparent, transparent 3px, rgba(255,255,255,0.02) 3px, rgba(255,255,255,0.02) 4px),
+        linear-gradient(150deg, #7a3030 0%, #5c1e1e 100%);
+    }
+    .pub-cover-2 {
+      background-image: repeating-linear-gradient(90deg, transparent, transparent 3px, rgba(255,255,255,0.02) 3px, rgba(255,255,255,0.02) 4px),
+        linear-gradient(150deg, #2a4a5c 0%, #1a3040 100%);
+    }
+    .pub-cover-3 {
+      background-image: repeating-linear-gradient(90deg, transparent, transparent 3px, rgba(255,255,255,0.02) 3px, rgba(255,255,255,0.02) 4px),
+        linear-gradient(150deg, #3a4a2a 0%, #253018 100%);
+    }
+    /* Journal spine */
+    .pub-cover::before {
+      content: ''; position: absolute; top: 0; left: 0; bottom: 0;
+      width: 6px;
+      background: linear-gradient(to right, rgba(0,0,0,0.35), rgba(0,0,0,0.1));
+    }
+    .pub-cover-title {
+      font-family: 'Playfair Display', serif; font-style: italic;
+      font-size: 1rem; color: rgba(247,240,230,0.9); text-align: center; line-height: 1.4; z-index: 1;
+    }
+    .pub-cover-vol {
+      font-family: 'DM Mono', monospace; font-size: 0.52rem; letter-spacing: 0.14em;
+      text-transform: uppercase; color: rgba(247,240,230,0.5); margin-top: 0.4rem; z-index: 1;
+    }
+    .pub-info { padding: 1.1rem 1.35rem; }
+    .pub-label { font-family: 'DM Mono', monospace; font-size: 0.56rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--leather-lt); margin-bottom: 0.4rem; }
+    .pub-info h3 { font-family: 'Playfair Display', serif; font-size: 0.95rem; font-weight: 700; margin-bottom: 0.4rem; }
+    .pub-info p { font-size: 0.8rem; color: var(--ink-soft); line-height: 1.6; margin-bottom: 0.9rem; }
+    .pub-actions { display: flex; gap: 0.6rem; }
+    .pub-btn {
+      font-family: 'DM Mono', monospace; font-size: 0.58rem; letter-spacing: 0.1em;
+      text-transform: uppercase; padding: 0.32rem 0.8rem; cursor: pointer; border: none;
+      text-decoration: none; display: inline-block; transition: all 0.18s;
+    }
+    .pub-btn.read { background: var(--leather); color: #F7F0E6; }
+    .pub-btn.read:hover { background: var(--leather-mid); }
+    .pub-btn.submit { background: transparent; border: 1px solid var(--rule-line); color: var(--ink-ghost); }
+    .pub-btn.submit:hover { border-color: var(--leather-lt); color: var(--leather-lt); }
+
+    /* ─── COMMUNITY ─── */
+    .community-section { background: var(--paper); }
+    .community-inner { max-width: 1100px; margin: 0 auto; }
+    .community-header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 2.5rem; flex-wrap: wrap; gap: 1rem; }
+    .forum-posts { display: flex; flex-direction: column; }
+    .forum-post {
+      display: grid; grid-template-columns: 2.75rem 1fr auto; gap: 1.25rem;
+      padding: 1.5rem 0; border-bottom: 1px solid var(--rule-line);
+      align-items: start; cursor: pointer; transition: background 0.15s;
+    }
+    .forum-post:last-child { border-bottom: none; }
+    .forum-post:hover { background: rgba(184,149,42,0.04); padding-left: 0.5rem; padding-right: 0.5rem; margin: 0 -0.5rem; }
+    .post-avatar {
+      width: 2.75rem; height: 2.75rem; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Playfair Display', serif; font-size: 1rem; font-weight: 700; flex-shrink: 0;
+    }
+    .av-leather { background: var(--leather); color: var(--gold); }
+    .av-cardinal { background: var(--cardinal); color: #fff; }
+    .av-gold { background: var(--gold); color: var(--leather); }
+    .av-ink { background: var(--ink); color: var(--cream); }
+    .post-meta { font-family: 'DM Mono', monospace; font-size: 0.6rem; letter-spacing: 0.06em; color: var(--ink-ghost); margin-bottom: 0.35rem; }
+    .post-meta strong { color: var(--leather-lt); }
+    .post-title { font-family: 'Playfair Display', serif; font-size: 1rem; font-weight: 700; margin-bottom: 0.3rem; line-height: 1.3; }
+    .post-excerpt { font-size: 0.84rem; color: var(--ink-soft); line-height: 1.65; }
+    .post-tags { display: flex; gap: 0.4rem; margin-top: 0.65rem; flex-wrap: wrap; }
+    .post-tag {
+      font-family: 'DM Mono', monospace; font-size: 0.56rem; letter-spacing: 0.08em; text-transform: uppercase;
+      color: var(--ink-ghost); background: var(--leaf); padding: 0.12rem 0.45rem;
+    }
+    .post-stats { font-family: 'DM Mono', monospace; font-size: 0.6rem; color: var(--ink-ghost); text-align: right; flex-shrink: 0; display: flex; flex-direction: column; gap: 0.3rem; }
+
+    /* ─── CTA BAND ─── */
+    .cta-band {
+      background: var(--cream);
+      background-image: linear-gradient(var(--rule-line) 1px, transparent 1px);
+      background-size: 100% 2.4rem; background-position: 0 0.5rem;
+      padding: 5.5rem 5vw; text-align: center;
+      position: relative;
+    }
+    /* Red margin lines both sides */
+    .cta-band::before { content: ''; position: absolute; top: 0; left: 60px; bottom: 0; width: 1px; background: rgba(179,18,23,0.18); }
+    .cta-band::after { content: ''; position: absolute; top: 0; right: 60px; bottom: 0; width: 1px; background: rgba(179,18,23,0.18); }
+    .cta-band h2 {
+      font-family: 'Playfair Display', serif; font-style: italic;
+      font-size: clamp(2rem, 4vw, 3.25rem); font-weight: 900;
+      color: var(--ink); margin-bottom: 1rem; line-height: 1.15; position: relative; z-index: 1;
+    }
+    .cta-band p { color: var(--ink-soft); max-width: 48ch; margin: 0 auto 2.25rem; font-size: 0.97rem; line-height: 1.75; position: relative; z-index: 1; }
+    .cta-band .btn-leather {
+      font-family: 'DM Mono', monospace; font-size: 0.75rem; letter-spacing: 0.12em; text-transform: uppercase;
+      background: var(--leather); color: #F7F0E6; border: none; cursor: pointer;
+      padding: 0.9rem 2.25rem; text-decoration: none; display: inline-block;
+      transition: background 0.2s; position: relative; z-index: 1;
+    }
+    .cta-band .btn-leather:hover { background: var(--leather-mid); }
+
+    /* ─── FOOTER ─── */
+    footer {
+      background: var(--leather);
+      background-image:
+        repeating-linear-gradient(91deg, transparent, transparent 4px, rgba(255,255,255,0.015) 4px, rgba(255,255,255,0.015) 5px),
+        linear-gradient(180deg, #5C3D1E 0%, #4a3115 100%);
+      padding: 4rem 5vw 2rem; color: rgba(247,240,230,0.8);
+    }
+    .footer-top {
+      display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 3rem; margin-bottom: 3.5rem;
+      padding-bottom: 3rem; border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+    .footer-brand .wordmark { font-family: 'Playfair Display', serif; font-size: 1.3rem; font-weight: 700; color: #F7F0E6; }
+    .footer-brand .eyebrow { font-family: 'DM Mono', monospace; font-size: 0.58rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold); margin-bottom: 0.75rem; display: block; margin-top: 0.15rem; }
+    .footer-brand p { font-size: 0.84rem; color: rgba(247,240,230,0.55); line-height: 1.7; max-width: 26ch; margin-top: 0.75rem; }
+    .footer-col h4 { font-family: 'DM Mono', monospace; font-size: 0.6rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--gold); margin-bottom: 1.1rem; }
+    .footer-col ul { list-style: none; display: flex; flex-direction: column; gap: 0.55rem; }
+    .footer-col ul a { font-size: 0.84rem; color: rgba(247,240,230,0.55); text-decoration: none; transition: color 0.2s; }
+    .footer-col ul a:hover { color: #F7F0E6; }
+    .footer-bottom { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
+    .footer-bottom p { font-family: 'DM Mono', monospace; font-size: 0.6rem; letter-spacing: 0.08em; color: rgba(247,240,230,0.35); }
+    .footer-bottom .bh-mark { font-family: 'Playfair Display', serif; font-style: italic; color: rgba(247,240,230,0.35); font-size: 0.9rem; }
+
+    /* ─── MODAL ─── */
+    .modal-overlay {
+      display: none; position: fixed; inset: 0; z-index: 200;
+      background: rgba(26,18,8,0.65); backdrop-filter: blur(6px);
+      align-items: center; justify-content: center;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal {
+      background: var(--paper);
+      background-image: linear-gradient(var(--rule-line) 1px, transparent 1px);
+      background-size: 100% 2.4rem; background-position: 0 1.2rem;
+      width: 90%; max-width: 460px; padding: 2.5rem 2.5rem 2.5rem 3.5rem;
+      position: relative;
+      box-shadow: 6px 10px 40px rgba(0,0,0,0.35);
+    }
+    /* Red margin line on modal */
+    .modal::before { content: ''; position: absolute; top: 0; left: 48px; bottom: 0; width: 1px; background: rgba(179,18,23,0.2); }
+    .modal-hole { position: absolute; left: 14px; width: 16px; height: 16px; background: var(--paper); border-radius: 50%; border: 1.5px solid var(--rule-line); }
+    .modal-hole-1 { top: 20%; } .modal-hole-2 { top: 50%; transform:translateY(-50%); } .modal-hole-3 { top: 80%; }
+    .modal-close {
+      position: absolute; top: 1rem; right: 1rem;
+      font-family: 'DM Mono', monospace; font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.1em;
+      color: var(--ink-ghost); cursor: pointer; border: none; background: none;
+    }
+    .modal-close:hover { color: var(--ink); }
+    .modal-eyebrow { font-family: 'DM Mono', monospace; font-size: 0.6rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--leather-lt); margin-bottom: 0.75rem; }
+    .modal h3 { font-family: 'Playfair Display', serif; font-size: 1.65rem; font-weight: 700; margin-bottom: 0.4rem; }
+    .modal > p { font-size: 0.87rem; color: var(--ink-soft); line-height: 1.75; margin-bottom: 1.5rem; }
+    .modal input, .modal select {
+      width: 100%; background: rgba(255,255,255,0.6);
+      border: none; border-bottom: 1.5px solid var(--rule-line);
+      color: var(--ink); padding: 0.65rem 0; font-family: 'Lora', serif; font-size: 0.9rem;
+      margin-bottom: 1.1rem; outline: none; transition: border-color 0.2s;
+    }
+    .modal input::placeholder { color: var(--ink-ghost); }
+    .modal input:focus, .modal select:focus { border-color: var(--leather-lt); }
+    .modal select { background-color: transparent; cursor: pointer; }
+    .modal select option { background: var(--paper); }
+    .modal-submit {
+      width: 100%; font-family: 'DM Mono', monospace; font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase;
+      background: var(--leather); color: #F7F0E6; border: none; cursor: pointer; padding: 0.9rem;
+      margin-top: 0.5rem; transition: background 0.2s;
+    }
+    .modal-submit:hover { background: var(--leather-mid); }
+
+    /* ─── BTN OUTLINE DARK ─── */
+    .btn-outline-dark {
+      font-family: 'DM Mono', monospace; font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase;
+      background: transparent; color: var(--ink-soft);
+      border: 1px solid var(--rule-line); cursor: pointer;
+      padding: 0.55rem 1.1rem; text-decoration: none; display: inline-block; transition: border-color 0.2s, color 0.2s;
+    }
+    .btn-outline-dark:hover { border-color: var(--leather-lt); color: var(--leather); }
+
+    /* ─── RESPONSIVE ─── */
+    @media (max-width: 900px) {
+      .hero { grid-template-columns: 1fr; }
+      .hero-left { padding: 5rem 5vw 3rem; }
+      .hero-left::after { display: none; }
+      .hero-right { padding: 3rem 5vw 5rem; }
+      .manifesto-inner { grid-template-columns: 1fr; gap: 2rem; }
+      .manifesto-left { position: static; }
+      .pillars-grid { grid-template-columns: 1fr; }
+      .challenges-grid { grid-template-columns: 1fr; }
+      .pass-inner { grid-template-columns: 1fr; gap: 3rem; }
+      .publications-grid { grid-template-columns: 1fr; }
+      .footer-top { grid-template-columns: 1fr 1fr; }
+      .nav-links { display: none; }
+      .challenges-header, .community-header { flex-direction: column; align-items: flex-start; gap: 0.75rem; }
+      .palilia-header { flex-direction: column; align-items: flex-start; }
+      .palilia-header p { text-align: left; }
+      .forum-post { grid-template-columns: 2.75rem 1fr; }
+      .post-stats { display: none; }
+      .cta-band::before, .cta-band::after { display: none; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .live-dot { animation: none; }
+      *, *::before, *::after { transition-duration: 0.01ms !important; }
+    }
+
+    a:focus-visible, button:focus-visible { outline: 2px solid var(--leather-lt); outline-offset: 2px; }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-brand">
+    <span class="eyebrow">A Ball Haus Club</span>
+    <span class="wordmark">Building Ungazi</span>
+  </div>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#rankings">Rankings</a></li>
+    <li><a href="#challenges">Challenges</a></li>
+    <li><a href="#palilia">Palilia Lab</a></li>
+    <li><a href="#community">Community</a></li>
+    <li><a href="#pass">Pass</a></li>
+  </ul>
+  <a class="nav-cta" href="#pass" onclick="openModal(); return false;">Get Your Pass</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="top">
+
+  <!-- Left: leather journal cover -->
+  <div class="hero-left">
+    <div class="hero-clasp"></div>
+    <p class="hero-eyebrow">Building Ungazi</p>
+    <h1>Every adventure<br />is a <em>story.</em><br />Write yours here.</h1>
+    <p class="hero-sub">A Ball Haus Club for writers, whether you draft on a laptop, a legal pad, a restaurant receipt, or the notes app on your phone.</p>
+    <div class="hero-actions">
+      <a href="#pass" class="btn-primary" onclick="openModal(); return false;">Join Building Ungazi</a>
+      <a href="#about" class="btn-ghost">How It Works</a>
+    </div>
+  </div>
+
+  <!-- Right: loose-leaf paper -->
+  <div class="hero-right">
+    <div class="hole hole-1"></div>
+    <div class="hole hole-2"></div>
+    <div class="hole hole-3"></div>
+
+    <p class="hero-paper-label">From the desk of Building Ungazi</p>
+    <p class="hero-paper-headline">A note to every writer.</p>
+
+    <!-- Pen illustration SVG -->
+    <div class="pen-svg">
+      <svg width="200" height="28" viewBox="0 0 200 28" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <!-- Fountain pen body -->
+        <rect x="30" y="10" width="140" height="8" rx="4" fill="#5C3D1E"/>
+        <rect x="30" y="11" width="140" height="3" rx="2" fill="rgba(255,255,255,0.12)"/>
+        <!-- Nib -->
+        <polygon points="170,14 186,11 186,17" fill="#B8952A"/>
+        <polygon points="170,14 186,11 178,14" fill="#cfa832"/>
+        <!-- Cap end -->
+        <rect x="26" y="9" width="8" height="10" rx="3" fill="#4a3115"/>
+        <!-- Clip -->
+        <rect x="32" y="7" width="3" height="16" rx="1.5" fill="#8B5E3C"/>
+        <!-- Gold band -->
+        <rect x="55" y="9" width="6" height="10" rx="0" fill="#B8952A"/>
+        <!-- Ink drop at nib tip -->
+        <ellipse cx="188" cy="14" rx="3" ry="2.5" fill="#1A1208" opacity="0.7"/>
+        <!-- Pencil beside it -->
+        <polygon points="10,10 28,12 28,16 10,18" fill="#E8C878"/>
+        <polygon points="0,14 10,10 10,18" fill="#F5E0A0"/>
+        <polygon points="0,14 4,13 4,15" fill="#1A1208" opacity="0.8"/>
+        <rect x="10" y="10" width="4" height="8" fill="#C1121F"/>
+      </svg>
+    </div>
+
+    <div class="hero-written">
+      <p>"Some of our best work has come in on napkins, the backs of till receipts, and the margins of borrowed books. We don't mind where a thought begins. We care where it goes."</p>
+      <cite>— Building Ungazi, Welcome Notes</cite>
+    </div>
+
+    <p style="padding-left: 2.5rem; font-size: 0.85rem; color: var(--ink-ghost); font-style: italic; font-family: 'Lora', serif;">
+      Scroll down to see the current Ball Haus Rankings ↓
+    </p>
+  </div>
+</section>
+
+<!-- RANKINGS (below hero) -->
+<section class="rankings-section" id="rankings">
+  <div class="rankings-inner">
+    <div class="rankings-top">
+      <div>
+        <p class="section-eyebrow">Ball Haus Rankings</p>
+        <h2 class="section-title" style="color:#F7F0E6;">Q2 2025 — <em>Live Standings</em></h2>
+      </div>
+      <div class="board-live">
+        <span class="live-dot"></span>
+        <span style="font-family:'DM Mono',monospace; font-size:0.62rem; letter-spacing:0.1em; color:rgba(247,240,230,0.6);">Updated in real time</span>
+      </div>
+    </div>
+
+    <div class="rankings-sheet">
+      <div class="rs-hole rs-hole-1"></div>
+      <div class="rs-hole rs-hole-2"></div>
+      <div class="rs-hole rs-hole-3"></div>
+
+      <div class="board-header-row">
+        <span class="board-col-label">Rank</span>
+        <span class="board-col-label">Writer</span>
+        <span class="board-col-label right">Points</span>
+        <span class="board-col-label right">Movement</span>
+      </div>
+
+      <ul class="ranking-list">
+        <li class="ranking-item">
+          <span class="rank-num top">01</span>
+          <div><div class="rank-name">Amara Osei-Bonsu</div><div class="rank-genre">Literary Fiction</div></div>
+          <div class="rank-points">4,820 pts</div>
+          <div class="rank-delta-wrap"><span class="rank-delta up">▲ 2 places</span></div>
+        </li>
+        <li class="ranking-item">
+          <span class="rank-num top">02</span>
+          <div><div class="rank-name">Njeri Wachira</div><div class="rank-genre">Poetry</div></div>
+          <div class="rank-points">4,611 pts</div>
+          <div class="rank-delta-wrap"><span class="rank-delta up">▲ 5 places</span></div>
+        </li>
+        <li class="ranking-item">
+          <span class="rank-num top">03</span>
+          <div><div class="rank-name">Tobenna Ike</div><div class="rank-genre">Short Fiction</div></div>
+          <div class="rank-points">4,390 pts</div>
+          <div class="rank-delta-wrap"><span class="rank-delta down">▼ 1 place</span></div>
+        </li>
+        <li class="ranking-item">
+          <span class="rank-num">04</span>
+          <div><div class="rank-name">Yasmine Al-Rashid</div><div class="rank-genre">Speculative Fiction</div></div>
+          <div class="rank-points">4,155 pts</div>
+          <div class="rank-delta-wrap"><span class="rank-delta up">▲ 1 place</span></div>
+        </li>
+        <li class="ranking-item">
+          <span class="rank-num">05</span>
+          <div><div class="rank-name">Kwame Darko</div><div class="rank-genre">Creative Nonfiction</div></div>
+          <div class="rank-points">3,940 pts</div>
+          <div class="rank-delta-wrap"><span class="rank-delta down">▼ 3 places</span></div>
+        </li>
+        <li class="ranking-item">
+          <span class="rank-num">06</span>
+          <div><div class="rank-name">Sienna Abara</div><div class="rank-genre">Experimental</div></div>
+          <div class="rank-points">3,788 pts</div>
+          <div class="rank-delta-wrap"><span class="rank-delta up">▲ 8 places</span></div>
+        </li>
+        <li class="ranking-item">
+          <span class="rank-num">07</span>
+          <div><div class="rank-name">Roshan Mehta</div><div class="rank-genre">Poetry</div></div>
+          <div class="rank-points">3,502 pts</div>
+          <div class="rank-delta-wrap"><span class="rank-delta same">— no change</span></div>
+        </li>
+      </ul>
+
+      <div class="board-footer-row">
+        <div class="board-live"><span class="live-dot"></span>Live</div>
+        <a href="#">View full rankings →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT / MANIFESTO -->
+<section class="section-wrap manifesto-section" id="about">
+  <div class="manifesto-inner">
+    <div class="manifesto-left">
+      <p class="section-eyebrow">Our Purpose</p>
+      <h2 class="section-title gold">A room for<br /><em>every kind of writer.</em></h2>
+    </div>
+    <div class="manifesto-right">
+      <p>Building Ungazi is a thinking space before it is anything else. We don't ask how you write — whether you outline for weeks or free-write straight onto a paper bag on the bus. We don't ask what you write on. Napkins, receipts, the flyleaves of old newspapers, the margins of books you've read so many times the spine is giving. Whatever the surface, the thinking is yours, and it belongs here.</p>
+      <p>We are a <strong>Ball Haus Club</strong>: part open gathering, part creative challenge, part peer community. Membership brings you into a space where your process is respected, your writing is read by people who care, and your voice — however it arrives — is given room to develop on its own terms. Every challenge you enter, every piece of feedback you offer, every forum thread you follow — it all adds to your standing and your growth.</p>
+      <p>The Ball Haus Pass extends that experience further: into <strong>Palilia Lab Publications</strong>, into forums shared across the ecosystem, into other Ball Haus Clubs where writers of many disciplines gather. Whatever stage you're at, there's a place for you here.</p>
+    </div>
+  </div>
+</section>
+
+<!-- PILLARS -->
+<section class="section-wrap pillars-section">
+  <div class="pillars-inner">
+    <p class="section-eyebrow">What We Offer</p>
+    <h2 class="section-title">Three things that help <em>any process grow.</em></h2>
+    <div class="pillars-grid">
+      <div class="paper-card">
+        <span class="pillar-tag">Readership</span>
+        <h3>Someone will read it.</h3>
+        <p>Whether it started on the back of a bus ticket or in a dedicated notebook — once you bring it here, it gets read. Real readers, real attention. Knowing an audience exists changes what you're willing to put down.</p>
+      </div>
+      <div class="paper-card">
+        <span class="pillar-tag">Feedback</span>
+        <h3>Thoughts that go somewhere.</h3>
+        <p>Every member reads as well as writes. The culture at Building Ungazi is one of generous, considered response — not to prescribe how a piece should be, but to help it become more fully what it already is.</p>
+      </div>
+      <div class="paper-card">
+        <span class="pillar-tag">Guidance</span>
+        <h3>Learn from how others work.</h3>
+        <p>Members share process as much as product — how they think, how they draft, how they revise. Through workshops, open forums, and annotated challenges, you'll find approaches that might quietly reshape your own.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CHALLENGES -->
+<section class="section-wrap challenges-section" id="challenges">
+  <div class="challenges-inner">
+    <div class="challenges-header">
+      <div>
+        <p class="section-eyebrow">Writing Challenges</p>
+        <h2 class="section-title">A prompt is just<br /><em>permission to begin.</em></h2>
+      </div>
+      <a href="#" class="btn-outline-dark">All Challenges →</a>
+    </div>
+    <div class="challenges-grid">
+      <div class="challenge-card">
+        <span class="challenge-status status-open">Open — Closes Jun 30</span>
+        <h3>The Weight of Ordinary Things</h3>
+        <p>An everyday object. An irreversible change. Write up to 1,500 words — on whatever you're writing on — about the moment something small became the hinge of everything. No genre. No format rules.</p>
+        <div class="challenge-meta">
+          <div><span class="meta-label">Entries</span><span class="meta-value">214</span></div>
+          <div><span class="meta-label">Points on offer</span><span class="meta-value">800 pts</span></div>
+          <div><span class="meta-label">Type</span><span class="meta-value">Open</span></div>
+        </div>
+      </div>
+      <div class="challenge-card">
+        <span class="challenge-status status-open">Open — Closes Jul 8</span>
+        <h3>Thirteen Lines on a City That Moved</h3>
+        <p>Exactly thirteen lines — count them however you like. The subject is a city, real or imagined, and a moment of leaving or arriving. There is no required form, only the constraint of thirteen.</p>
+        <div class="challenge-meta">
+          <div><span class="meta-label">Entries</span><span class="meta-value">89</span></div>
+          <div><span class="meta-label">Points on offer</span><span class="meta-value">600 pts</span></div>
+          <div><span class="meta-label">Type</span><span class="meta-value">Poetry</span></div>
+        </div>
+      </div>
+      <div class="challenge-card">
+        <span class="challenge-status status-judging">Under Judging</span>
+        <h3>First Person, Unreliable</h3>
+        <p>A narrator who doesn't quite have the full picture — of themselves, of what happened, of what they want the reader to believe. Flash fiction, submitted in any state: draft, fragment, or finished piece.</p>
+        <div class="challenge-meta">
+          <div><span class="meta-label">Entries</span><span class="meta-value">341</span></div>
+          <div><span class="meta-label">Points on offer</span><span class="meta-value">1,000 pts</span></div>
+          <div><span class="meta-label">Type</span><span class="meta-value">Flash Fiction</span></div>
+        </div>
+      </div>
+      <div class="challenge-card">
+        <span class="challenge-status status-upcoming">Upcoming — Jul 15</span>
+        <h3>The Archive of Undone Things</h3>
+        <p>An essay — or something shaped like one — on a choice you didn't make, and the life that grew in its place. Between 1,200 and 2,000 words. Typed, transcribed, or typed up from a handwritten draft: all welcome.</p>
+        <div class="challenge-meta">
+          <div><span class="meta-label">Entries so far</span><span class="meta-value">—</span></div>
+          <div><span class="meta-label">Points on offer</span><span class="meta-value">900 pts</span></div>
+          <div><span class="meta-label">Type</span><span class="meta-value">Nonfiction</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- BALL HAUS PASS -->
+<section class="section-wrap pass-section" id="pass">
+  <div class="pass-inner">
+    <div class="pass-left">
+      <p class="section-eyebrow">Ball Haus Pass</p>
+      <h2 class="section-title">One pass. <em>The whole ecosystem.</em></h2>
+      <p>The Ball Haus Pass is your membership across all Ball Haus Clubs, including Building Ungazi. However you write — in bursts, in long silences, in the margins of your day — the Pass opens a space that moves at your pace.</p>
+      <ul class="pass-perks">
+        <li>
+          <span class="perk-mark">◆</span>
+          <span class="perk-text"><strong>Full Building Ungazi Membership</strong>Join writing challenges, follow the Ball Haus Rankings, and find your place in the community forums — on your own schedule.</span>
+        </li>
+        <li>
+          <span class="perk-mark">◆</span>
+          <span class="perk-text"><strong>All Ball Haus Clubs</strong>Your Pass opens every door. Explore other Ball Haus communities across disciplines, however your curiosity leads you.</span>
+        </li>
+        <li>
+          <span class="perk-mark">◆</span>
+          <span class="perk-text"><strong>Palilia Lab Publications Access</strong>Read everything published by Palilia Lab — the literary arm of the Ball Haus world — at your own pace, in your own time.</span>
+        </li>
+        <li>
+          <span class="perk-mark">◆</span>
+          <span class="perk-text"><strong>Forum &amp; Publication Rights</strong>Contribute to community forums, and submit your work — wherever it was written — for consideration in Palilia Lab publications.</span>
+        </li>
+      </ul>
+      <a href="#" class="btn-gold" onclick="openModal(); return false;">Get Your Ball Haus Pass</a>
+    </div>
+
+    <div class="card-sleeve">
+      <!-- Pencil beside card -->
+      <svg width="20" height="160" viewBox="0 0 20 160" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="position:absolute; right:-8px; top:20px; opacity:0.85;">
+        <polygon points="10,0 16,12 4,12" fill="#F5E0A0"/>
+        <polygon points="10,0 13,8 10,10 7,8" fill="#1A1208" opacity="0.75"/>
+        <rect x="3" y="12" width="14" height="120" fill="#E8C878"/>
+        <rect x="3" y="12" width="7" height="120" fill="rgba(255,255,255,0.15)"/>
+        <rect x="3" y="132" width="14" height="14" fill="#C1121F"/>
+        <rect x="3" y="146" width="14" height="10" rx="0" fill="#E8C0A0"/>
+      </svg>
+
+      <div class="pass-card">
+        <div class="pass-card-top">
+          <div class="pass-card-logo">Ball Haus<span>Creative Membership Pass</span></div>
+          <div class="pass-card-seal"><span>BH</span></div>
+        </div>
+        <div class="pass-card-mid">
+          <div class="pass-card-club">Building Ungazi</div>
+        </div>
+        <div class="pass-card-bottom">
+          <div class="pass-card-name"><span>Cardholder</span>Your Name Here</div>
+          <div class="pass-card-number">BH-UNGAZI<br/>MEMBER</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PALILIA LAB -->
+<section class="section-wrap palilia-section" id="palilia">
+  <div class="palilia-inner">
+    <div class="palilia-header">
+      <div>
+        <p class="section-eyebrow">Palilia Lab Publications</p>
+        <h2 class="section-title">Read. Submit. <em>Be published.</em></h2>
+      </div>
+      <p>Pass holders read everything and may submit work for consideration. We read whatever arrives — typed, transcribed, or hand-delivered in any legible form.</p>
+    </div>
+    <div class="publications-grid">
+      <div class="pub-card">
+        <div class="pub-cover pub-cover-1">
+          <div class="pub-cover-title">Tide & Tender</div>
+          <div class="pub-cover-vol">Vol. 4 — Literary Fiction</div>
+        </div>
+        <div class="pub-info">
+          <div class="pub-label">Palilia Lab — Anthology</div>
+          <h3>Tide & Tender</h3>
+          <p>Twelve pieces on grief, inheritance, and the lives of the unnamed. Work that began in many forms — some drafted in notebooks, one submitted from a handwritten original — gathered here into a single volume.</p>
+          <div class="pub-actions">
+            <a class="pub-btn read" href="#" onclick="openModal(); return false;">Read</a>
+            <a class="pub-btn submit" href="#" onclick="openModal(); return false;">Submit Work</a>
+          </div>
+        </div>
+      </div>
+      <div class="pub-card">
+        <div class="pub-cover pub-cover-2">
+          <div class="pub-cover-title">Elsewhere Journal</div>
+          <div class="pub-cover-vol">Issue 11 — Speculative</div>
+        </div>
+        <div class="pub-info">
+          <div class="pub-label">Palilia Lab — Biannual Journal</div>
+          <h3>Elsewhere Journal</h3>
+          <p>Speculative and experimental writing. Issue 11 centres on futures that feel already past, and pasts that still feel unresolved. Fragments, long-form, and everything in between — all welcome here.</p>
+          <div class="pub-actions">
+            <a class="pub-btn read" href="#" onclick="openModal(); return false;">Read</a>
+            <a class="pub-btn submit" href="#" onclick="openModal(); return false;">Submit Work</a>
+          </div>
+        </div>
+      </div>
+      <div class="pub-card">
+        <div class="pub-cover pub-cover-3">
+          <div class="pub-cover-title">The Small Hours Review</div>
+          <div class="pub-cover-vol">Edition 7 — Poetry & Lyric Essays</div>
+        </div>
+        <div class="pub-info">
+          <div class="pub-label">Palilia Lab — Poetry Review</div>
+          <h3>The Small Hours Review</h3>
+          <p>Poetry and lyric essays on night — its silences, its violences, its private negotiations. Edition 7 drew work written in many places and many states. Night tends to produce that kind of writing.</p>
+          <div class="pub-actions">
+            <a class="pub-btn read" href="#" onclick="openModal(); return false;">Read</a>
+            <a class="pub-btn submit" href="#" onclick="openModal(); return false;">Submit Work</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- COMMUNITY -->
+<section class="section-wrap community-section" id="community">
+  <div class="community-inner">
+    <div class="community-header">
+      <div>
+        <p class="section-eyebrow">Community</p>
+        <h2 class="section-title gold">Where the thinking<br /><em>keeps going.</em></h2>
+      </div>
+      <a href="#" class="btn-outline-dark">Enter Forums →</a>
+    </div>
+    <div class="forum-posts">
+      <div class="forum-post">
+        <div class="post-avatar av-leather">A</div>
+        <div class="post-body">
+          <div class="post-meta"><strong>Amara Osei-Bonsu</strong> &nbsp;·&nbsp; 2h ago &nbsp;·&nbsp; Craft Discussion</div>
+          <div class="post-title">On sitting with a sentence until it tells you what it actually wants to be</div>
+          <p class="post-excerpt">I've been thinking about revision as a listening practice rather than a fixing practice. The sentence you wrote on a receipt at 11pm isn't wrong — it's just not finished telling you what it knows yet...</p>
+          <div class="post-tags"><span class="post-tag">Craft</span><span class="post-tag">Narration</span><span class="post-tag">Fiction</span></div>
+        </div>
+        <div class="post-stats"><span>48 replies</span><span>203 reads</span></div>
+      </div>
+      <div class="forum-post">
+        <div class="post-avatar av-cardinal">N</div>
+        <div class="post-body">
+          <div class="post-meta"><strong>Njeri Wachira</strong> &nbsp;·&nbsp; 5h ago &nbsp;·&nbsp; Feedback Requests</div>
+          <div class="post-title">Transcribed from a margin — looking for eyes on this before the "Thirteen Lines" deadline</div>
+          <p class="post-excerpt">I wrote most of this in the margins of an old newspaper and I've only just typed it up. I think line 9 is either the best thing in it or the thing that breaks it — I genuinely can't tell anymore and need a fresh read...</p>
+          <div class="post-tags"><span class="post-tag">Poetry</span><span class="post-tag">Challenge</span><span class="post-tag">Feedback</span></div>
+        </div>
+        <div class="post-stats"><span>19 replies</span><span>87 reads</span></div>
+      </div>
+      <div class="forum-post">
+        <div class="post-avatar av-gold">K</div>
+        <div class="post-body">
+          <div class="post-meta"><strong>Kwame Darko</strong> &nbsp;·&nbsp; 1d ago &nbsp;·&nbsp; Process &amp; Practice</div>
+          <div class="post-title">What I've learned from writers who work in small windows — commutes, waiting rooms, the back of receipts</div>
+          <p class="post-excerpt">There's a kind of writing that happens in the cracks of a day. I've been collecting notes from members about their actual conditions — not the ideal desk-and-lamp setup, but the bus, the kitchen, the five minutes before sleep...</p>
+          <div class="post-tags"><span class="post-tag">Nonfiction</span><span class="post-tag">Reading List</span><span class="post-tag">Structure</span></div>
+        </div>
+        <div class="post-stats"><span>61 replies</span><span>412 reads</span></div>
+      </div>
+      <div class="forum-post">
+        <div class="post-avatar av-ink">S</div>
+        <div class="post-body">
+          <div class="post-meta"><strong>Sienna Abara</strong> &nbsp;·&nbsp; 2d ago &nbsp;·&nbsp; Announcements</div>
+          <div class="post-title">Palilia Lab: The Small Hours Review — submissions close Sunday, handwritten originals accepted</div>
+          <p class="post-excerpt">A reminder for Edition 7 submissions — the editorial team has confirmed they will accept scanned handwritten originals alongside typed submissions, provided the text is legible. Notes from the editors on what they're looking for this cycle below...</p>
+          <div class="post-tags"><span class="post-tag">Palilia Lab</span><span class="post-tag">Submissions</span><span class="post-tag">Poetry</span></div>
+        </div>
+        <div class="post-stats"><span>12 replies</span><span>189 reads</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA BAND -->
+<div class="cta-band">
+  <h2>Your next line is already<br/>written somewhere.</h2>
+  <p>On a napkin, a margin, the back of something unimportant. Bring it here. Building Ungazi is a space for writers of every habit, process, and surface — held together by the Ball Haus Pass.</p>
+  <a href="#" class="btn-leather" onclick="openModal(); return false;">Get Your Ball Haus Pass</a>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-top">
+    <div class="footer-brand">
+      <div class="wordmark">Building Ungazi</div>
+      <span class="eyebrow">A Ball Haus Club</span>
+      <p>A thinking space for writers of every method — on paper, napkins, margins, or wherever the thought arrives first.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Community</h4>
+      <ul>
+        <li><a href="#">Writing Challenges</a></li>
+        <li><a href="#">Ball Haus Rankings</a></li>
+        <li><a href="#">Community Forums</a></li>
+        <li><a href="#">Member Directory</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Palilia Lab</h4>
+      <ul>
+        <li><a href="#">Publications</a></li>
+        <li><a href="#">Submission Guidelines</a></li>
+        <li><a href="#">Editorial Process</a></li>
+        <li><a href="#">Archive</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Ball Haus</h4>
+      <ul>
+        <li><a href="#">Get a Pass</a></li>
+        <li><a href="#">Other Clubs</a></li>
+        <li><a href="#">About Ball Haus</a></li>
+        <li><a href="#">Contact</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2025 Building Ungazi. A Ball Haus Club. All rights reserved.</p>
+    <span class="bh-mark">Ball Haus</span>
+  </div>
+</footer>
+
+<!-- JOIN MODAL -->
+<div class="modal-overlay" id="joinModal" onclick="closeModalOutside(event)">
+  <div class="modal">
+    <div class="modal-hole modal-hole-1"></div>
+    <div class="modal-hole modal-hole-2"></div>
+    <div class="modal-hole modal-hole-3"></div>
+    <button class="modal-close" onclick="closeModal()">✕ Close</button>
+    <div class="modal-eyebrow">Ball Haus Pass — Building Ungazi</div>
+    <h3>Find your place here.</h3>
+    <p>Get your Ball Haus Pass and join Building Ungazi — a thinking space for writers of every process. Access challenges, the Ball Haus Rankings, community forums, and Palilia Lab Publications.</p>
+    <input type="text" placeholder="Your name" />
+    <input type="email" placeholder="Email address" />
+    <select>
+      <option value="" disabled selected>Primary writing genre</option>
+      <option>Literary Fiction</option>
+      <option>Short Fiction / Flash Fiction</option>
+      <option>Poetry</option>
+      <option>Creative Nonfiction</option>
+      <option>Speculative Fiction</option>
+      <option>Experimental / Hybrid</option>
+      <option>Other</option>
+    </select>
+    <button class="modal-submit" onclick="handleSubmit()">Get My Ball Haus Pass</button>
+  </div>
+</div>
+
+<script>
+  function openModal() {
+    document.getElementById('joinModal').classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeModal() {
+    document.getElementById('joinModal').classList.remove('open');
+    document.body.style.overflow = '';
+  }
+  function closeModalOutside(e) {
+    if (e.target === document.getElementById('joinModal')) closeModal();
+  }
+  function handleSubmit() {
+    const name = document.querySelector('#joinModal input[type="text"]').value.trim();
+    const email = document.querySelector('#joinModal input[type="email"]').value.trim();
+    if (!name || !email) { alert('Please fill in your name and email to continue.'); return; }
+    const modal = document.querySelector('.modal');
+    modal.innerHTML = `
+      <div class="modal-hole modal-hole-1"></div>
+      <div class="modal-hole modal-hole-2"></div>
+      <div class="modal-hole modal-hole-3"></div>
+      <div style="text-align:center; padding: 2rem 0; position:relative; z-index:1;">
+        <div style="font-family:'DM Mono',monospace; font-size:0.6rem; letter-spacing:0.2em; color:var(--leather-lt); text-transform:uppercase; margin-bottom:1rem;">Pass Confirmed</div>
+        <h3 style="font-family:'Playfair Display',serif; font-size:1.65rem; margin-bottom:0.6rem;">Welcome, ${name}.</h3>
+        <p style="color:var(--ink-soft); font-size:0.88rem; line-height:1.8; margin-bottom:2rem;">Your Ball Haus Pass has been reserved. Check your inbox at <strong>${email}</strong> to complete activation and enter Building Ungazi.</p>
+        <button class="modal-submit" onclick="closeModal()" style="max-width:240px; margin:0 auto; display:block;">Close</button>
+      </div>
+    `;
+  }
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+</script>
+
+</body>
+</html>
